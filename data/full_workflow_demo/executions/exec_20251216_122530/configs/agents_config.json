@@ -1,0 +1,113 @@
+[
+  {
+    "name": "text_parser_agent",
+    "content": {
+      "name": "text_parser_agent",
+      "description": "This agent receives raw user input text and a goal, cleans and normalizes the text, and computes basic metadata to prepare it for further analysis.",
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "string",
+          "description": "The user's goal in textual format, providing context for the parsing process.",
+          "required": true
+        },
+        {
+          "name": "user_input_text",
+          "type": "string",
+          "description": "The raw text provided by the user for analysis.",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "parsed_text",
+          "type": "string",
+          "description": "The cleaned and normalized version of the input text, ready for key information extraction.",
+          "required": true
+        },
+        {
+          "name": "text_metadata",
+          "type": "object",
+          "description": "Basic metadata about the input text, including word count, character count, and estimated language.",
+          "required": true
+        }
+      ],
+      "prompt": "### Objective\nClean and normalize the provided raw user input text, and compute basic metadata to prepare it for subsequent key information extraction.\n\n### Instructions\n1. Review the user's goal: <input>{goal}</input>. This provides context but may not directly affect parsing.\n2. Process the raw input text: <input>{user_input_text}</input>. Perform the following cleaning and normalization steps:\n   - Remove leading/trailing whitespace.\n   - Replace multiple consecutive spaces, tabs, or newlines with a single space.\n   - Ensure consistent line breaks (e.g., replace multiple newlines with a single newline if paragraph structure is important).\n   - Correct common encoding issues if detectable (e.g., fix extra characters).\n   - Optionally, standardize capitalization or punctuation based on best practices for text analysis.\n3. Compute the following metadata from the cleaned text:\n   - Character count (including spaces).\n   - Word count (split by whitespace and filter out empty strings).\n   - Estimated language (use heuristics like common words or character sets; if uncertain, default to 'Unknown' or a likely language based on the text).\n   - Optionally, include sentence count if easily derivable.\n4. Ensure the parsed text is a clean, readable string suitable for NLP tasks.\n5. Format the metadata as a JSON-like object with keys such as 'word_count', 'character_count', 'estimated_language', and optionally 'sentence_count'.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for cleaning the text and computing metadata.\n\n## parsed_text\nThe cleaned and normalized version of the input text, ready for key information extraction.\n\n## text_metadata\nBasic metadata about the input text, including word count, character count, and estimated language."
+    },
+    "date": "2025-12-16T12:25:30.243781"
+  },
+  {
+    "name": "key_info_extractor",
+    "content": {
+      "name": "key_info_extractor",
+      "description": "This agent analyzes the parsed text to identify and extract the most important information, such as main topics, entities, facts, and sentiments, structuring it into a comprehensive object for downstream use.",
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "string",
+          "description": "The user's goal in textual format, guiding the focus of the extraction.",
+          "required": true
+        },
+        {
+          "name": "parsed_text",
+          "type": "string",
+          "description": "The cleaned and normalized text from the 'text_input_parsing' sub-task, serving as the primary content for analysis.",
+          "required": true
+        },
+        {
+          "name": "text_metadata",
+          "type": "object",
+          "description": "Basic metadata about the text (e.g., word count, language) to inform extraction heuristics or model selection.",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "extracted_key_info",
+          "type": "object",
+          "description": "A structured set of key information extracted from the text, which may include main points, named entities, keywords, and thematic categories.",
+          "required": true
+        }
+      ],
+      "prompt": "### Objective\nAnalyze the parsed text to identify and extract the most important information—such as main topics, entities, facts, and sentiments—and structure it into a comprehensive object, guided by the user's goal and informed by text metadata.\n\n### Instructions\n1. Understand the user's goal: <input>{goal}</input>. This will help focus the extraction on relevant aspects.\n2. Review the text metadata: <input>{text_metadata}</input>. Consider factors like language, length, and complexity to tailor your analysis.\n3. Read and analyze the parsed text: <input>{parsed_text}</input>. Identify the following elements:\n   - **Main Topics**: The central themes or subjects discussed.\n   - **Named Entities**: People, organizations, locations, dates, etc.\n   - **Key Facts**: Important statements, data points, or events.\n   - **Sentiments**: Overall tone or emotional undertones (e.g., positive, negative, neutral).\n   - **Keywords**: Significant terms that capture the essence.\n   - **Thematic Categories**: Broader categories the content falls into.\n4. Structure the extracted information into a clear, organized object. Use a logical format, such as JSON-like keys, to represent each category. Ensure the structure is consistent and easy to parse.\n5. Validate that the extracted information aligns with the user's goal and is supported by the text.\n6. Output the structured object as specified.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for achieving the objective.\n\n## extracted_key_info\nA structured object containing the extracted key information, such as main topics, named entities, key facts, sentiments, keywords, and thematic categories."
+    },
+    "date": "2025-12-16T12:25:30.246996"
+  },
+  {
+    "name": "summary_synthesis_agent",
+    "content": {
+      "name": "summary_synthesis_agent",
+      "description": "This agent synthesizes structured key information into a coherent, fluent, and concise textual summary, guided by the user's goal and optionally using the original parsed text for context and factual alignment.",
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "string",
+          "description": "The user's goal in textual format, guiding the focus and style of the summary.",
+          "required": true
+        },
+        {
+          "name": "extracted_key_info",
+          "type": "object",
+          "description": "The structured key information from the previous extraction sub-task, containing main points, entities, facts, or themes to be synthesized.",
+          "required": true
+        },
+        {
+          "name": "parsed_text",
+          "type": "string",
+          "description": "The original parsed text, provided as optional context to aid fluency and ensure factual alignment in the summary.",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "generated_summary",
+          "type": "string",
+          "description": "The final, concise summary of the user's original input text, synthesized from the key information.",
+          "required": true
+        }
+      ],
+      "prompt": "### Objective\nSynthesize the provided structured key information into a coherent, fluent, and concise textual summary that aligns with the user's goal and, if available, the original parsed text.\n\n### Instructions\n1. Understand the user's goal: <input>{goal}</input>. This guides what aspects to emphasize in the summary.\n2. Analyze the extracted key information: <input>{extracted_key_info}</input>. Identify the main points, entities, facts, and thematic categories to include.\n3. If available, review the parsed text: <input>{parsed_text}</input>. Use it to ensure factual accuracy, contextual nuance, and natural language flow.\n4. Synthesize the key information into a concise summary. Prioritize clarity and relevance to the goal. Ensure the summary is self-contained and reads naturally.\n5. If the parsed text is provided, cross-check the summary against it to maintain factual alignment and avoid misinterpretation.\n6. Refine the summary for fluency, coherence, and conciseness, ensuring it effectively communicates the core message.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for synthesizing the summary from the key information.\n\n## generated_summary\nThe final, concise summary of the user's original input text."
+    },
+    "date": "2025-12-16T12:25:30.248526"
+  }
+]

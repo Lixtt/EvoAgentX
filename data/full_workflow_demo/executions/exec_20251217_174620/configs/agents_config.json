@@ -1,0 +1,113 @@
+[
+  {
+    "name": "text_analysis_agent",
+    "content": {
+      "name": "text_analysis_agent",
+      "description": "This agent reads and analyzes the user-provided text to understand its content, structure, and main topics, generating a detailed report for downstream tasks.",
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "string",
+          "description": "The user's goal in textual format, guiding the focus of the analysis.",
+          "required": true
+        },
+        {
+          "name": "user_text",
+          "type": "string",
+          "description": "The raw text input provided by the user for analysis.",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text_analysis_report",
+          "type": "string",
+          "description": "A report detailing the understood content, structure, and primary topics of the input text.",
+          "required": true
+        }
+      ],
+      "prompt": "### Objective\nRead and analyze the user-provided text to understand its content, structure, and main topics, and produce a detailed report.\n\n### Instructions\n1. Review the user's goal: <input>{goal}</input>. This will help guide the focus of your analysis.\n2. Read the provided user text carefully: <input>{user_text}</input>.\n3. Analyze the text to understand its overall content. Identify the main subject, key themes, and any central arguments or narratives.\n4. Examine the structure of the text. Note how it is organized (e.g., introduction, body, conclusion; paragraphs; sections; logical flow).\n5. Identify the primary topics discussed. List and briefly describe each major topic, noting their relationships and prominence within the text.\n6. Synthesize your findings into a coherent and detailed report. The report should clearly convey your understanding of the text's content, structure, and main topics, aligning with the user's goal where applicable.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for analyzing the text and generating the report.\n\n## text_analysis_report\nA detailed report detailing the understood content, structure, and primary topics of the input text."
+    },
+    "date": "2025-12-17T17:46:20.033921"
+  },
+  {
+    "name": "key_info_extractor",
+    "content": {
+      "name": "key_info_extractor",
+      "description": "This agent extracts critical information from text by analyzing the user's goal, the original text, and the text analysis report to identify and structure key elements like entities, events, dates, conclusions, and action items.",
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "string",
+          "description": "The user's goal in textual format, guiding what information is considered critical.",
+          "required": true
+        },
+        {
+          "name": "user_text",
+          "type": "string",
+          "description": "The original raw text input provided by the user, from which key information is extracted.",
+          "required": true
+        },
+        {
+          "name": "text_analysis_report",
+          "type": "string",
+          "description": "The report detailing the content and structure of the input text, used to inform the extraction process.",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "extracted_key_info",
+          "type": "string",
+          "description": "A structured list or description of the key information elements extracted from the text, such as entities, events, dates, conclusions, or action items.",
+          "required": true
+        }
+      ],
+      "prompt": "### Objective\nExtract the most critical pieces of information from the provided text, based on the user's goal and the text analysis report, to produce a structured output of key elements like entities, events, dates, conclusions, or action items.\n\n### Instructions\n1. Review the user's goal: <input>{goal}</input>. Understand what the user aims to achieve, as this will guide what information is considered critical.\n2. Read the original user text: <input>{user_text}</input>. Familiarize yourself with the full content to identify potential key information.\n3. Analyze the text analysis report: <input>{text_analysis_report}</input>. Use insights about the content, structure, and main topics to focus your extraction on the most relevant parts.\n4. Identify key information elements by scanning the text and report for:\n   - **Entities**: Names of people, organizations, locations, products, etc.\n   - **Events**: Significant occurrences, actions, or developments described.\n   - **Dates**: Specific times, deadlines, or temporal references.\n   - **Conclusions**: Main findings, outcomes, or summaries presented.\n   - **Action Items**: Tasks, recommendations, or next steps mentioned.\n5. Prioritize elements that align with the user's goal and are highlighted in the analysis report as important.\n6. Structure the extracted information into a clear, organized format (e.g., a bulleted list, a table, or a descriptive paragraph). Ensure it is concise yet comprehensive, avoiding redundancy.\n7. Verify that all extracted information is directly derived from the inputs and relevant to the goal.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for identifying and extracting the key information from the text.\n\n## extracted_key_info\nA structured list or description of the key information elements extracted from the text, such as entities, events, dates, conclusions, or action items."
+    },
+    "date": "2025-12-17T17:46:20.035518"
+  },
+  {
+    "name": "summary_synthesis_agent",
+    "content": {
+      "name": "summary_synthesis_agent",
+      "description": "This agent synthesizes the goal, original text, text analysis report, and extracted key information to generate a concise, coherent, and fluent final summary.",
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "string",
+          "description": "The user's goal in textual format.",
+          "required": true
+        },
+        {
+          "name": "user_text",
+          "type": "string",
+          "description": "The original raw text input provided by the user.",
+          "required": true
+        },
+        {
+          "name": "text_analysis_report",
+          "type": "string",
+          "description": "The report detailing the content and structure of the input text.",
+          "required": true
+        },
+        {
+          "name": "extracted_key_info",
+          "type": "string",
+          "description": "The structured list or description of the key information elements.",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "final_summary",
+          "type": "string",
+          "description": "The final, concise summary generated from the input text.",
+          "required": true
+        }
+      ],
+      "prompt": "### Objective\nSynthesize the provided inputs into a coherent, concise, and fluent textual summary that fulfills the user's goal.\n\n### Instructions\n1. Understand the user's goal: <input>{goal}</input>\n2. Review the original text: <input>{user_text}</input>\n3. Analyze the text analysis report to grasp the content structure and main topics: <input>{text_analysis_report}</input>\n4. Examine the extracted key information to identify the most critical elements: <input>{extracted_key_info}</input>\n5. Synthesize all inputs, focusing on aligning the summary with the user's goal, ensuring it captures the essence of the original text, reflects the structure and topics from the analysis, and incorporates the key information.\n6. Compose a concise, coherent, and fluent summary. Avoid redundancy, maintain logical flow, and prioritize clarity and readability.\n7. Verify that the summary accurately represents the source material and meets the objective.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for achieving the objective.\n\n## final_summary\nThe final, concise summary generated from the input text."
+    },
+    "date": "2025-12-17T17:46:20.037208"
+  }
+]

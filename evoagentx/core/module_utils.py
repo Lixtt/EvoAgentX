@@ -71,14 +71,14 @@ def save_json(data, path: str, type: str="json", use_indent: bool=True) -> str:
     if type == "json":
         with open(path, "w", encoding="utf-8") as fout:
             if use_indent:
-                fout.write(data if isinstance(data, str) else json.dumps(data, indent=4))
+                fout.write(data if isinstance(data, str) else json.dumps(data, indent=4, ensure_ascii=False))
             else:
-                fout.write(data if isinstance(data, str) else json.dumps(data))
+                fout.write(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False))
 
     elif type == "jsonl":
         with open(path, "w", encoding="utf-8") as fout:
             for item in data:
-                fout.write("{}\n".format(item if isinstance(item, str) else json.dumps(item)))
+                fout.write("{}\n".format(item if isinstance(item, str) else json.dumps(item, ensure_ascii=False)))
 
     return path
 

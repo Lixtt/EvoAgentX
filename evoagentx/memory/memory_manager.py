@@ -32,10 +32,15 @@ class MemoryManager(BaseModule):
     def init_module(self):
         pass
     
-    async def _prompt_llm_for_memory_operation(self, input_data: Dict[str, Any], relevant_data: List[Tuple[Message, str]] = None) -> Dict[str, Any]:
+    async def _prompt_llm_for_memory_operation(self, input_data: Union[Dict[str, Any], List[Dict[str, Any]]], relevant_data: List[Tuple[Message, str]] = None) -> Union[Dict[str, Any], List[Dict[str, Any]]]:
         """Prompt the LLM to decide memory operation (add, update, delete) and return structured JSON."""
         if not self.llm or not self.use_llm_management:
             return input_data  # Bypass LLM if disabled or no LLM provided
+
+        # Normalize input_data to list format
+        is_list_input = isinstance(input_data, list)
+        if not is_list_input:
+            input_data = [input_data]
 
         relevant_data_str = '\n'.join([json.dumps({"message": msg.to_dict(), "memory_id": mid}) for msg, mid in (relevant_data or [])])
         prompt = MANAGER_PROMPT.replace("<<INPUT_DATA>>", json.dumps(input_data, ensure_ascii=False)).replace("<<RELEVANT_DATA>>", relevant_data_str)
@@ -44,13 +49,42 @@ class MemoryManager(BaseModule):
         try:
             response = self.llm.generate(prompt=prompt)
             parsed = json.loads(response.content.replace("```json", "").replace("```", "").strip())
-            if parsed["action"] not in ["add", "update", "delete"]:
-                raise ValueError(f"Invalid action: {parsed['action']}")
-            if parsed["action"] in ["update", "delete"] and not parsed.get("memory_id"):
-                raise ValueError(f"memory_id required for {parsed['action']}")
-            if parsed["action"] in ["add", "update"] and not parsed.get("message"):
-                raise ValueError(f"message required for {parsed['action']}")
-            return parsed
+            
+            # Handle both list and dict responses from LLM
+            if isinstance(parsed, list):
+                # Validate and filter each item in the list
+                validated_list = []
+                for item in parsed:
+                    if not isinstance(item, dict):
+                        continue  # Skip invalid items
+                    action = item.get("action")
+                    if action not in ["add", "update", "delete"]:
+                        continue  # Skip items with invalid action
+                    if action in ["update", "delete"] and not item.get("memory_id"):
+                        continue  # Skip items missing required memory_id
+                    if action in ["add", "update"] and not item.get("message"):
+                        continue  # Skip items missing required message
+                    validated_list.append(item)
+                
+                # If input was list, return validated list (or fallback to input_data if empty)
+                if is_list_input:
+                    return validated_list if validated_list else input_data
+                else:
+                    # If input was dict, return first item or empty dict
+                    return validated_list[0] if validated_list else {}
+            elif isinstance(parsed, dict):
+                # Validate single dict response
+                action = parsed.get("action")
+                if action not in ["add", "update", "delete"]:
+                    raise ValueError(f"Invalid action: {action}")
+                if action in ["update", "delete"] and not parsed.get("memory_id"):
+                    raise ValueError(f"memory_id required for {action}")
+                if action in ["add", "update"] and not parsed.get("message"):
+                    raise ValueError(f"message required for {action}")
+                # Return dict if input was dict, otherwise wrap in list
+                return parsed if not is_list_input else [parsed]
+            else:
+                raise ValueError(f"Unexpected response type: {type(parsed)}")
         except Exception as e:
             logger.error(f"LLM failed to generate valid memory operation: {str(e)}")
             return input_data  # Fallback to input data on error

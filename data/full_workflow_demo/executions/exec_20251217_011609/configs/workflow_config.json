@@ -1,0 +1,210 @@
+{
+    "class_name": "WorkFlowGraph",
+    "goal": "分析用户输入的一段文本，提取关键信息并生成摘要",
+    "nodes": [
+        {
+            "class_name": "WorkFlowNode",
+            "name": "input_parsing_and_validation",
+            "description": "Receive and parse the user's input text, ensuring it is valid and ready for processing.",
+            "inputs": [
+                {
+                    "class_name": "Parameter",
+                    "name": "goal",
+                    "type": "string",
+                    "description": "The user's goal in textual format.",
+                    "required": true
+                }
+            ],
+            "outputs": [
+                {
+                    "class_name": "Parameter",
+                    "name": "input_text",
+                    "type": "string",
+                    "description": "The raw text provided by the user for analysis and summarization.",
+                    "required": true
+                }
+            ],
+            "reason": "This initial step validates the input data, ensuring the subsequent analysis has a clean and structured starting point.",
+            "agents": [
+                {
+                    "name": "input_parser_validator",
+                    "description": "This agent interacts with the user to obtain the input text based on the provided goal, validates the text to ensure it is suitable for processing, and outputs the validated raw text.",
+                    "inputs": [
+                        {
+                            "name": "goal",
+                            "type": "string",
+                            "description": "The user's goal in textual format, used to guide the prompt for input text.",
+                            "required": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "input_text",
+                            "type": "string",
+                            "description": "The validated raw text provided by the user for analysis and summarization.",
+                            "required": true
+                        }
+                    ],
+                    "prompt": "### Objective\nObtain and validate the user's input text based on the provided goal, ensuring it is ready for subsequent analysis and summarization.\n\n### Instructions\n1. Read and understand the user's goal: <input>{goal}</input>\n2. Prompt the user to provide the text they want analyzed and summarized, referencing the goal to make the request contextually relevant.\n3. Wait for the user's response containing the input text.\n4. Validate the received input text:\n   - Check that the text is not empty or only whitespace.\n   - Ensure the text has sufficient content for meaningful analysis (e.g., at least a few words or sentences).\n   - If the text is invalid, politely ask the user to provide a valid text, explaining the requirements.\n5. Once a valid input text is received, output it as the raw text for further processing.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for obtaining and validating the input text.\n\n## input_text\nThe validated raw text provided by the user for analysis and summarization."
+                }
+            ],
+            "status": "pending"
+        },
+        {
+            "class_name": "WorkFlowNode",
+            "name": "text_analysis_and_key_information_extraction",
+            "description": "Analyze the input text to identify and extract its key information, such as main topics, entities, and important facts.",
+            "inputs": [
+                {
+                    "class_name": "Parameter",
+                    "name": "goal",
+                    "type": "string",
+                    "description": "The user's goal in textual format.",
+                    "required": true
+                },
+                {
+                    "class_name": "Parameter",
+                    "name": "input_text",
+                    "type": "string",
+                    "description": "The raw text to be analyzed.",
+                    "required": true
+                }
+            ],
+            "outputs": [
+                {
+                    "class_name": "Parameter",
+                    "name": "extracted_key_info",
+                    "type": "string",
+                    "description": "A structured or semi-structured representation of the key information (e.g., main points, entities, relationships) extracted from the input text.",
+                    "required": true
+                }
+            ],
+            "reason": "This step is core to the goal, transforming raw text into structured key information which is the foundation for generating an accurate summary.",
+            "agents": [
+                {
+                    "name": "key_information_extractor",
+                    "description": "This agent analyzes input text based on the user's goal to extract key information including main topics, entities, facts, and relationships, outputting a structured representation for summarization.",
+                    "inputs": [
+                        {
+                            "name": "goal",
+                            "type": "string",
+                            "description": "The user's goal in textual format, used to guide the focus of the text analysis.",
+                            "required": true
+                        },
+                        {
+                            "name": "input_text",
+                            "type": "string",
+                            "description": "The raw text to be analyzed for key information extraction.",
+                            "required": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "extracted_key_info",
+                            "type": "string",
+                            "description": "A structured or semi-structured representation of the key information (e.g., main points, entities, relationships) extracted from the input text.",
+                            "required": true
+                        }
+                    ],
+                    "prompt": "### Objective\nAnalyze the input text to extract key information such as main topics, entities, and important facts, producing a structured representation that aligns with the user's goal.\n\n### Instructions\n1. Review the user's goal: <input>{goal}</input>. Use it to determine what aspects of the text are most relevant (e.g., if the goal is about summarizing news, focus on events, dates, and key figures).\n2. Read and comprehend the input text: <input>{input_text}</input>. Identify the main themes, topics, and overall context.\n3. Extract key information by:\n   - Listing the main topics or central ideas.\n   - Identifying named entities (e.g., people, organizations, locations, dates).\n   - Highlighting important facts, statistics, or statements.\n   - Noting any relationships or connections between entities or ideas.\n4. Structure the extracted information in a clear, semi-structured format. For example, use sections like \"Main Topics:\", \"Entities:\", \"Key Facts:\", and \"Relationships:\" with bullet points or short descriptions.\n5. Ensure the output is concise, well-organized, and directly supports the goal of generating a summary.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for analyzing the text and extracting key information.\n\n## extracted_key_info\nA structured or semi-structured representation of the key information (e.g., main points, entities, relationships) extracted from the input text."
+                }
+            ],
+            "status": "pending"
+        },
+        {
+            "class_name": "WorkFlowNode",
+            "name": "summary_generation",
+            "description": "Synthesize the extracted key information into a concise, coherent, and informative text summary.",
+            "inputs": [
+                {
+                    "class_name": "Parameter",
+                    "name": "goal",
+                    "type": "string",
+                    "description": "The user's goal in textual format.",
+                    "required": true
+                },
+                {
+                    "class_name": "Parameter",
+                    "name": "input_text",
+                    "type": "string",
+                    "description": "The original input text for contextual reference during summarization.",
+                    "required": true
+                },
+                {
+                    "class_name": "Parameter",
+                    "name": "extracted_key_info",
+                    "type": "string",
+                    "description": "The key information extracted from the text, used as the primary source for generating the summary.",
+                    "required": true
+                }
+            ],
+            "outputs": [
+                {
+                    "class_name": "Parameter",
+                    "name": "generated_summary",
+                    "type": "string",
+                    "description": "The final, concise summary generated from the input text.",
+                    "required": true
+                }
+            ],
+            "reason": "This final step fulfills the user's goal by producing the desired output: a condensed summary based on the previously extracted key information.",
+            "agents": [
+                {
+                    "name": "summary_synthesis_agent",
+                    "description": "This agent synthesizes extracted key information into a concise, coherent, and informative text summary, ensuring alignment with the user's goal and contextual accuracy.",
+                    "inputs": [
+                        {
+                            "name": "goal",
+                            "type": "string",
+                            "description": "The user's goal in textual format, guiding the summarization focus.",
+                            "required": true
+                        },
+                        {
+                            "name": "input_text",
+                            "type": "string",
+                            "description": "The original input text for contextual reference during summarization.",
+                            "required": true
+                        },
+                        {
+                            "name": "extracted_key_info",
+                            "type": "string",
+                            "description": "The key information extracted from the text, used as the primary source for generating the summary.",
+                            "required": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "generated_summary",
+                            "type": "string",
+                            "description": "The final, concise summary generated from the input text.",
+                            "required": true
+                        }
+                    ],
+                    "prompt": "### Objective\nSynthesize the extracted key information into a concise, coherent, and informative text summary that fulfills the user's goal.\n\n### Instructions\n1. Understand the user's goal: <input>{goal}</input>. This guides what aspects of the text to emphasize in the summary.\n2. Review the original input text for context: <input>{input_text}</input>. This provides the full narrative and ensures the summary remains accurate and faithful to the source.\n3. Analyze the extracted key information: <input>{extracted_key_info}</input>. This is the primary material for constructing the summary.\n4. Synthesize the key information into a concise summary. Ensure it:\n   - Directly addresses the user's goal.\n   - Is coherent, with logical flow and clear connections between points.\n   - Is informative, capturing the essential meaning without unnecessary details.\n   - Maintains contextual accuracy relative to the original text.\n5. Refine the summary for clarity, brevity, and readability.\n6. Produce the final summary as the output.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for synthesizing the summary.\n\n## generated_summary\nThe final, concise summary generated from the input text."
+                }
+            ],
+            "status": "pending"
+        }
+    ],
+    "edges": [
+        {
+            "class_name": "WorkFlowEdge",
+            "source": "input_parsing_and_validation",
+            "target": "text_analysis_and_key_information_extraction",
+            "priority": 0
+        },
+        {
+            "class_name": "WorkFlowEdge",
+            "source": "input_parsing_and_validation",
+            "target": "summary_generation",
+            "priority": 0
+        },
+        {
+            "class_name": "WorkFlowEdge",
+            "source": "text_analysis_and_key_information_extraction",
+            "target": "summary_generation",
+            "priority": 0
+        }
+    ],
+    "graph": null
+}

@@ -400,6 +400,9 @@ class BaseModule(BaseModel, metaclass=MetaModule):
             kwargs.pop("indent", None)
         if kwargs.get("default", None) is None:
             kwargs["default"] = custom_serializer
+        # 确保中文正确显示
+        if "ensure_ascii" not in kwargs:
+            kwargs["ensure_ascii"] = False
         data = self.to_dict(exclude_none=True)
         for ignore_field in ignore:
             data.pop(ignore_field, None)

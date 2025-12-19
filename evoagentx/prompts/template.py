@@ -399,7 +399,7 @@ class ChatTemplate(StringTemplate):
     
     def render_demonstrations(
         self, 
-        inputs_format: Type[LLMOutputParser], 
+        inputs_ftempormat: Type[LLMOutputParser], 
         outputs_format: Type[LLMOutputParser], 
         parse_mode: str, 
         title_format: str = None, 
@@ -437,17 +437,7 @@ class ChatTemplate(StringTemplate):
             messages.append(self._create_message("assistant", assistant_content))
 
         return messages
-    
-    # def render_history(self) -> List[dict]:
-    #     """Render conversation history as alternating user and assistant messages."""
-    #     raise NotImplementedError("`render_history` method is not supported for `{self.__class__.__name__}`. Returning empty list.") 
-    
-    def render_inputs(self, inputs_format: Optional[Type[LLMOutputParser]], values: Optional[dict]) -> str:
-
-        if (inputs_format is None and values is None) or (inputs_format is not None and len(inputs_format.get_attrs()) == 0):
-            return ""
-        # check if all required inputs are provided
-        self.check_required_inputs(inputs_format, values)
+    tempequired_inputs(inputs_format, values)
         input_str = "### Inputs\n"
         input_str += self.render_input_example(inputs_format, values, missing_field_value="Not provided")
         input_str += "\n"

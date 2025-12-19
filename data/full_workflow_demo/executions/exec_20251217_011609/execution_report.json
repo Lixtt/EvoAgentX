@@ -1,0 +1,26 @@
+{
+  "execution_id": "exec_20251217_011609",
+  "workflow_id": "exec_20251217_011609",
+  "goal": "分析用户输入的一段文本，提取关键信息并生成摘要",
+  "result": "**Final Output (Generated Summary):**\n\nThe assistant outlines a workflow for text analysis and summarization. It first requests the target text from the user. Upon receipt, it validates the input to ensure it is not empty, not just whitespace, and contains sufficient content. If the text is invalid, the assistant will ask for a valid input. Only after successful validation will it proceed to output the raw text and perform the analysis and summary as required.",
+  "memory_ids": [
+    "b27ca282-0598-43f5-a522-3ebefbc23acd",
+    "18a6570b-200f-413b-b093-7e19a954bfaa",
+    "7b52e561-1d32-4244-8665-04268afe9d9d",
+    "0fcd8ead-1de0-408c-a771-2bc5ecc8ad04",
+    "07ec59dc-15fd-4f7f-97e2-4c3864f98e98",
+    "fa15327c-8987-4eec-adab-c052c4354a81",
+    "8c1293b3-11be-4c86-8692-d685a6ffab1c",
+    "e177c374-cad0-4f0a-8992-3ccc90d3b0d9",
+    "889b5d98-b26d-461f-830d-c2e5fbe71e73"
+  ],
+  "completed_at": "2025-12-17T01:17:45.078094",
+  "files_saved": {
+    "workflow_config": "data/full_workflow_demo/executions/exec_20251217_011609/configs/workflow_config.json",
+    "agents_config": "data/full_workflow_demo/executions/exec_20251217_011609/configs/agents_config.json",
+    "trajectory": "data/full_workflow_demo/executions/exec_20251217_011609/trajectory/full_trajectory.json",
+    "messages_jsonl": "data/full_workflow_demo/executions/exec_20251217_011609/trajectory/messages.jsonl",
+    "summary": "data/full_workflow_demo/executions/exec_20251217_011609/trajectory/summary.json",
+    "memory_mapping": "data/full_workflow_demo/executions/exec_20251217_011609/memory/memory_mapping.json"
+  }
+}

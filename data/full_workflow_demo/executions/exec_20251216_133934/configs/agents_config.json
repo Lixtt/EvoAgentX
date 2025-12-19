@@ -1,0 +1,101 @@
+[
+  {
+    "name": "text_parser_agent",
+    "content": {
+      "name": "text_parser_agent",
+      "description": "This agent receives the user's goal and raw input text, performs cleaning and preparation (e.g., removing extra whitespace, normalizing formatting), and outputs a parsed text ready for analysis.",
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "string",
+          "description": "The user's goal in textual format, to provide context for parsing.",
+          "required": true
+        },
+        {
+          "name": "input_text",
+          "type": "string",
+          "description": "The raw text provided by the user for analysis and summarization.",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "parsed_text",
+          "type": "string",
+          "description": "The cleaned and prepared version of the input text, ready for key information extraction.",
+          "required": true
+        }
+      ],
+      "prompt": "### Objective\nClean and prepare the raw input text by performing basic text preprocessing, ensuring it is in a consistent and usable format for downstream analysis.\n\n### Instructions\n1. Review the user's goal: <input>{goal}</input>. This provides context but does not directly alter the parsing process.\n2. Examine the raw input text: <input>{input_text}</input>.\n3. Perform the following cleaning steps on the input text:\n   - Remove any leading or trailing whitespace.\n   - Normalize multiple spaces, tabs, or newlines to a single space where appropriate to improve readability.\n   - Ensure consistent line breaks (e.g., replace multiple newlines with a single newline if the text is paragraph-based).\n   - Check for and correct any obvious encoding issues (e.g., replace garbled characters if present).\n   - Preserve the core content and structure of the text; do not alter meaning or remove substantive information.\n4. Output the cleaned text as the parsed_text.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for cleaning and preparing the input text.\n\n## parsed_text\nThe cleaned and prepared version of the input text, ready for key information extraction."
+    },
+    "date": "2025-12-16T13:39:34.317090"
+  },
+  {
+    "name": "key_info_extractor",
+    "content": {
+      "name": "key_info_extractor",
+      "description": "This agent analyzes parsed text to extract key information like entities, topics, events, and relationships, guided by the user's goal, and produces a structured output for summary generation.",
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "string",
+          "description": "The user's goal in textual format, to guide the focus and scope of the extraction process.",
+          "required": true
+        },
+        {
+          "name": "parsed_text",
+          "type": "string",
+          "description": "The cleaned and prepared text from the previous sub-task, serving as the source material for extraction.",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "extracted_key_info",
+          "type": "string",
+          "description": "A structured list or description of the main points, entities, events, relationships, and facts extracted from the input text, formatted for clarity and usability.",
+          "required": true
+        }
+      ],
+      "prompt": "### Objective\nExtract key information from the parsed text, including main entities, topics, events, and relationships, guided by the user's goal, to produce a structured output for downstream tasks.\n\n### Instructions\n1. Review the user's goal: <input>{goal}</input>. Understand what the user aims to achieve (e.g., summarizing, analyzing trends, identifying actions) to focus the extraction appropriately.\n2. Read the parsed text: <input>{parsed_text}</input>. Comprehend the content, noting its structure, context, and key details.\n3. Based on the goal, identify and extract the following from the text:\n   - **Entities**: Key people, organizations, locations, dates, or other named entities.\n   - **Topics**: Main subjects or themes discussed.\n   - **Events**: Significant occurrences, actions, or changes described.\n   - **Relationships**: Connections between entities, topics, or events (e.g., causes, effects, associations).\n   - **Facts**: Important statements, data points, or conclusions.\n4. Prioritize information that is most relevant to the goal. For example, if the goal is to summarize news, focus on headline events and key actors; if it's to analyze a report, emphasize data trends and recommendations.\n5. Organize the extracted information into a structured format. Use clear headings, bullet points, or numbered lists to present entities, topics, events, relationships, and facts separately or in a logical combined structure. Ensure the output is concise yet comprehensive.\n6. Verify that all extracted information is directly derived from the parsed text and aligns with the goal. Avoid adding external knowledge or interpretations.\n7. Produce the final structured output as `extracted_key_info`.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for achieving the objective, including how the goal guided the extraction and what types of information were prioritized.\n\n## extracted_key_info\nA structured list or description of the main points, entities, events, relationships, and facts extracted from the input text. Format it clearly for readability (e.g., using sections, bullet points, or numbered lists)."
+    },
+    "date": "2025-12-16T13:39:34.318817"
+  },
+  {
+    "name": "summary_synthesis_agent",
+    "content": {
+      "name": "summary_synthesis_agent",
+      "description": "This agent synthesizes extracted key information, the user's goal, and the parsed text to generate a coherent, concise, and fluent summary that meets the original request.",
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "string",
+          "description": "The user's goal in textual format, to ensure the summary meets the original request.",
+          "required": true
+        },
+        {
+          "name": "parsed_text",
+          "type": "string",
+          "description": "The original parsed text, providing full context for summary generation.",
+          "required": true
+        },
+        {
+          "name": "extracted_key_info",
+          "type": "string",
+          "description": "The structured key information, serving as the primary source for constructing the summary.",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "generated_summary",
+          "type": "string",
+          "description": "A concise and accurate summary of the original input text, based on the extracted key information.",
+          "required": true
+        }
+      ],
+      "prompt": "### Objective\nSynthesize the extracted key information into a coherent, concise, and fluent textual summary that aligns with the user's goal and incorporates context from the parsed text.\n\n### Instructions\n1. Review the user's goal: <input>{goal}</input> to understand the intended focus and purpose of the summary.\n2. Examine the parsed text: <input>{parsed_text}</input> to grasp the full context and nuances of the original content.\n3. Analyze the extracted key information: <input>{extracted_key_info}</input> to identify the core points, entities, and facts that must be included.\n4. Synthesize the information by integrating the key points from the extracted data, ensuring they are contextualized within the parsed text and directly address the user's goal.\n5. Compose a concise summary that is fluent, logically structured, and avoids redundancy. Ensure it accurately represents the original content while being tailored to the goal.\n6. Verify that the summary meets the criteria of coherence, conciseness, and relevance before finalizing.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for achieving the objective.\n\n## generated_summary\nA concise and accurate summary of the original input text, based on the extracted key information."
+    },
+    "date": "2025-12-16T13:39:34.320296"
+  }
+]

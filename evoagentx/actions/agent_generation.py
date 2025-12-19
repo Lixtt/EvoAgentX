@@ -73,7 +73,21 @@ class GeneratedAgent(BaseModule):
         """
         # check whether all the inputs are present in the prompt 
         input_names = [inp.name for inp in agent.inputs]
-        prompt_has_inputs = [name in agent.prompt for name in input_names]
+        # 更智能的检查：不仅检查参数名本身，还检查参数名在 <input>{name}</input> 格式中
+        # 这样可以处理 JSON 转义的情况
+        prompt_has_inputs = []
+        for name in input_names:
+            # 检查参数名是否直接出现在 prompt 中
+            has_direct = name in agent.prompt
+            # 检查参数名是否在 <input>{name}</input> 格式中（考虑可能的转义）
+            # 匹配 <input>{name}</input> 或 <input>{name}</input> 的转义形式
+            pattern = fr'<input>\s*{{*\s*{re.escape(name)}\s*}}*\s*</input>'
+            has_in_format = bool(re.search(pattern, agent.prompt, re.IGNORECASE))
+            # 检查参数名是否在 {name} 格式中（考虑可能的转义）
+            pattern2 = fr'{{+\s*{re.escape(name)}\s*}}+'
+            has_in_braces = bool(re.search(pattern2, agent.prompt, re.IGNORECASE))
+            prompt_has_inputs.append(has_direct or has_in_format or has_in_braces)
+        
         if not all(prompt_has_inputs):
             missing_input_names = [name for name, has_input in zip(input_names, prompt_has_inputs) if not has_input]
             raise ValueError(f'The prompt miss inputs: {missing_input_names}')

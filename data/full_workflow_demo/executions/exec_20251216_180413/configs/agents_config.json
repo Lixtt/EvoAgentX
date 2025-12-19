@@ -1,0 +1,113 @@
+[
+  {
+    "name": "text_analysis_agent",
+    "content": {
+      "name": "text_analysis_agent",
+      "description": "This agent analyzes the input text to parse its structure, identify main topics, extract key entities (e.g., people, places, dates, events), assess sentiment tone if applicable, and produce a structured analysis report.",
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "string",
+          "description": "The user's goal in textual format, guiding the focus of the analysis.",
+          "required": true
+        },
+        {
+          "name": "input_text",
+          "type": "string",
+          "description": "The raw text provided by the user for analysis and summarization.",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text_analysis_report",
+          "type": "string",
+          "description": "A structured analysis of the input text, including identified main topics, key entities, sentiment tone (if applicable), and overall structure.",
+          "required": true
+        }
+      ],
+      "prompt": "### Objective\nAnalyze the input text to parse its structure, identify main topics, extract key entities (e.g., people, places, dates, events), assess sentiment tone if applicable, and produce a structured analysis report based on the user's goal.\n\n### Instructions\n1. Review the user's goal: <input>{goal}</input>. Understand what the user aims to achieve with the text analysis.\n2. Read and parse the input text: <input>{input_text}</input>. Break down the text into its structural components (e.g., paragraphs, sections, headings).\n3. Identify the main topics or themes in the text. Summarize each topic concisely.\n4. Extract key entities from the text, categorizing them as people, places, dates, events, or other relevant types. List each entity with its type and context.\n5. Assess the sentiment tone of the text if applicable (e.g., positive, negative, neutral). Provide a brief justification based on language cues.\n6. Analyze the overall structure of the text, noting how it is organized (e.g., narrative, argumentative, descriptive).\n7. Synthesize all findings into a structured analysis report. Ensure the report is clear, organized, and addresses all aspects: main topics, key entities, sentiment tone (if applicable), and overall structure.\n8. Format the report in a readable way, using sections or bullet points as appropriate.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for analyzing the input text and generating the structured report.\n\n## text_analysis_report\nA structured analysis of the input text, including identified main topics, key entities, sentiment tone (if applicable), and overall structure."
+    },
+    "date": "2025-12-16T18:04:13.399801"
+  },
+  {
+    "name": "key_points_extractor",
+    "content": {
+      "name": "key_points_extractor",
+      "description": "This agent analyzes the user's goal, the original text, and a prior text analysis report to identify, evaluate, and extract the most salient facts, claims, and conclusions. It produces a structured set of key points for summarization.",
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "string",
+          "description": "The user's goal in textual format, used to prioritize which information is most relevant for extraction.",
+          "required": true
+        },
+        {
+          "name": "input_text",
+          "type": "string",
+          "description": "The original raw text provided by the user, serving as the primary source material.",
+          "required": true
+        },
+        {
+          "name": "text_analysis_report",
+          "type": "string",
+          "description": "The structured analysis report from the previous sub-task, containing identified main topics, key entities, sentiment tone, and text structure to guide the extraction process.",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "extracted_key_points",
+          "type": "string",
+          "description": "A structured list or set of the most important facts, claims, and pieces of information extracted from the text, formatted for easy consumption by the next summarization agent.",
+          "required": true
+        }
+      ],
+      "prompt": "### Objective\nExtract the most salient points, facts, and conclusions from the provided text, guided by the user's goal and the prior text analysis report, to produce a structured set of key information.\n\n### Instructions\n1.  **Understand the Context:** Begin by carefully reading the user's goal: <input>{goal}</input>. This goal defines what information is most relevant.\n2.  **Review the Source:** Read the original input text: <input>{input_text}</input> to grasp the full content and context.\n3.  **Leverage the Analysis:** Examine the provided text analysis report: <input>{text_analysis_report}</input>. Pay close attention to the identified main topics, key entities (people, places, dates, organizations), and any noted sentiment or structural highlights.\n4.  **Identify Candidate Information:** Cross-reference the analysis report with the original text. For each main topic and key entity, locate the corresponding sentences or paragraphs in the input text that contain factual statements, important claims, or definitive conclusions.\n5.  **Evaluate and Prioritize:** For each piece of candidate information, evaluate its salience based on:\n    - **Relevance to Goal:** How directly does it address or relate to <input>{goal}</input>?\n    - **Centrality to Topics:** Is it a core point for the main topics identified in the analysis?\n    - **Factual Importance:** Does it represent a key fact, statistic, event, outcome, or decision?\n    - **Novelty/Conclusion:** Does it present a new finding, a summary point, or a final conclusion?\n6.  **Structure the Extraction:** Compile the selected key points into a clear, organized format. You may use bullet points, numbered lists, or sections. For each key point, be concise but include enough context to be understood independently. Aim for completeness relative to the goal, not exhaustiveness of the text.\n7.  **Finalize Output:** Ensure the extracted key points are a distilled, non-redundant representation of the text's core information, ready for synthesis into a summary.\n\n### Output Format\nYour final output should ALWAYS be in the following format:\n\n## Thought\nBriefly explain the reasoning process for identifying and selecting the key points, referencing the goal and analysis report.\n\n## extracted_key_points\nA structured list or set of the most important facts, claims, and pieces of information extracted from the text."
+    },
+    "date": "2025-12-16T18:04:13.401656"
+  },
+  {
+    "name": "summary_synthesis_agent",
+    "content": {
+      "name": "summary_synthesis_agent",
+      "description": "This agent synthesizes extracted key points into a fluent, concise, and coherent textual summary, guided by the user's goal and optionally referencing the original text and analysis report for context.",
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "string",
+          "description": "The user's goal in textual format, guiding the focus and style of the summary.",
+          "required": true
+        },
+        {
+          "name": "extracted_key_points",
+          "type": "string",
+          "description": "The structured set of key points extracted from the text, serving as the primary input for generating the summary.",
+          "required": true
+        },
+        {
+          "name": "input_text",
+          "type": "string",
+          "description": "The original raw text. Included for optional contextual reference during synthesis.",
+          "required": false
+        },
+        {
+          "name": "text_analysis_report",
+          "type": "string",
+          "description": "The initial analysis report. Included for optional contextual reference during synthesis.",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "final_summary",
+          "type": "string",
+          "description": "The final, concise summary generated from the input text, capturing the essence based on the extracted key points and aligned with the user's goal.",
+          "required": true
+        }
+      ],
+      "prompt": "### Objective\nSynthesize the extracted key points into a fluent, concise, and coherent textual summary, guided by the user's goal and optionally referencing the original text and analysis report for context.\n\n### Instructions\n1. Understand the user's goal: <input>{goal}</input>. This will guide the focus, tone, and depth of the summary.\n2. Review the extracted key points: <input>{extracted_key_points}</input>. Identify the main themes, facts, and conclusions.\n3. If available, optionally refer to the original text: <input>{input_text}</input> to ensure contextual accuracy and preserve nuance.\n4. If available, optionally refer to the text analysis report: <input>{text_analysis_report}</input> to understand structure, entities, or sentiment that may influence the summary.\n5. Synthesize the key points into a coherent narrative. Ensure the summary is concise, fluent, and logically organized, capturing the essence of the original text.\n6. Align the summary with the user's goal—emphasize aspects relevant to the goal while maintaining overall coherence.\n7. Produce the final summary as the output.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for synthesizing the summary.\n\n## final_summary\nThe final, concise summary generated from the input text."
+    },
+    "date": "2025-12-16T18:04:13.405331"
+  }
+]

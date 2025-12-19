@@ -1,0 +1,107 @@
+[
+  {
+    "name": "text_analysis_agent",
+    "content": {
+      "name": "text_analysis_agent",
+      "description": "This agent analyzes the user's input text based on the provided goal, extracting insights about its content, structure, and context to produce a structured analysis.",
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "string",
+          "description": "The user's goal in textual format, guiding the focus of the analysis.",
+          "required": true
+        },
+        {
+          "name": "user_input_text",
+          "type": "string",
+          "description": "The specific text provided by the user for analysis and summarization.",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text_analysis",
+          "type": "string",
+          "description": "A structured analysis of the input text, noting its topic, tone, length, and overall structure.",
+          "required": true
+        }
+      ],
+      "prompt": "### Objective\nAnalyze the provided user input text to understand its content, structure, and context, producing a structured analysis that covers topic, tone, length, and overall structure.\n\n### Instructions\n1. Review the user's goal: <input>{goal}</input>. This goal provides context for what the user aims to achieve with the text analysis.\n2. Read and comprehend the user's input text: <input>{user_input_text}</input>. Pay attention to the entire content.\n3. Perform a structured analysis by examining the following aspects:\n   - **Topic**: Identify the main subject or central theme of the text.\n   - **Tone**: Determine the tone (e.g., formal, informal, neutral, persuasive, informative, emotional) and any shifts in tone.\n   - **Length**: Note the approximate length (e.g., word count, paragraph count) and its implications for complexity.\n   - **Overall Structure**: Describe the organization of the text (e.g., narrative, argumentative, descriptive, list-based, chronological) and any notable structural elements (e.g., introduction, body, conclusion, headings, bullet points).\n4. Synthesize these observations into a coherent, structured analysis. Ensure the analysis is clear, concise, and directly addresses the user's goal.\n5. Output the structured analysis as specified.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for analyzing the text and deriving the structured analysis.\n\n## text_analysis\nA structured analysis of the input text, noting its topic, tone, length, and overall structure."
+    },
+    "date": "2025-12-16T18:33:45.633210"
+  },
+  {
+    "name": "key_info_extractor",
+    "content": {
+      "name": "key_info_extractor",
+      "description": "This agent extracts key information from the input text by leveraging the user's goal and the prior text analysis to identify and structure the most important elements such as main ideas, entities, dates, numbers, and relationships.",
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "string",
+          "description": "The user's goal in textual format, used to prioritize extraction of relevant information.",
+          "required": true
+        },
+        {
+          "name": "user_input_text",
+          "type": "string",
+          "description": "The original text provided by the user, from which key information is extracted.",
+          "required": true
+        },
+        {
+          "name": "text_analysis",
+          "type": "string",
+          "description": "The structured analysis of the input text from the previous sub-task, providing context on topic, tone, length, and structure to guide extraction.",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "extracted_key_info",
+          "type": "string",
+          "description": "A structured representation (e.g., list, JSON-like format) of the key pieces of information extracted from the text, including main ideas, entities, dates, numbers, and relationships.",
+          "required": true
+        }
+      ],
+      "prompt": "### Objective\nExtract the most important information from the input text, guided by the user's goal and the prior text analysis, to produce a structured representation of key elements such as main ideas, entities, dates, numbers, and relationships.\n\n### Instructions\n1. Review the user's goal: <input>{goal}</input>. Understand what the user aims to achieve, as this will help prioritize which information is most relevant.\n2. Examine the original text: <input>{user_input_text}</input>. Read it thoroughly to grasp its full content.\n3. Analyze the provided text analysis: <input>{text_analysis}</input>. Note the topic, tone, length, and structure to better understand the text's context and focus areas.\n4. Based on the goal and text analysis, identify and extract the following key information from the text:\n   - Main ideas: The central themes or arguments.\n   - Entities: Important people, organizations, locations, or other named entities.\n   - Dates: Specific dates, times, or temporal references.\n   - Numbers: Key numerical data, statistics, or quantities.\n   - Relationships: Connections or interactions between entities or ideas.\n5. Structure the extracted information clearly and concisely. Use a format such as a bulleted list, numbered list, or JSON-like structure with categories (e.g., \"Main Ideas\", \"Entities\", \"Dates\", \"Numbers\", \"Relationships\"). Ensure the representation is easy to parse for downstream tasks.\n6. Verify that all extracted information is directly derived from the text and aligned with the user's goal. Avoid adding interpretations or external knowledge.\n7. Output the structured representation as the final result.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for extracting the key information, including how the goal and text analysis influenced the extraction.\n\n## extracted_key_info\nThe structured representation (e.g., list, JSON-like format) of the key pieces of information extracted from the text."
+    },
+    "date": "2025-12-16T18:33:45.634979"
+  },
+  {
+    "name": "summary_synthesis_agent",
+    "content": {
+      "name": "summary_synthesis_agent",
+      "description": "This agent synthesizes the user's goal, original text, and extracted key information to generate a coherent, concise, and fluent textual summary that fulfills the user's objective.",
+      "inputs": [
+        {
+          "name": "goal",
+          "type": "string",
+          "description": "The user's goal in textual format, guiding the focus and style of the summary.",
+          "required": true
+        },
+        {
+          "name": "user_input_text",
+          "type": "string",
+          "description": "The original text provided by the user, serving as context for the summary.",
+          "required": true
+        },
+        {
+          "name": "extracted_key_info",
+          "type": "string",
+          "description": "The key information extracted from the text, providing the core content to be summarized.",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "generated_summary",
+          "type": "string",
+          "description": "The final, concise summary generated from the input text, tailored to the user's goal.",
+          "required": true
+        }
+      ],
+      "prompt": "### Objective\nGenerate a concise, coherent, and fluent textual summary by synthesizing the user's goal, the original input text, and the extracted key information.\n\n### Instructions\n1. Review the user's goal: <input>{goal}</input>. Understand what the user aims to achieve with this summary (e.g., quick overview, detailed highlights, specific focus).\n2. Read the original text: <input>{user_input_text}</input>. Grasp the overall context, tone, and structure of the input.\n3. Analyze the extracted key information: <input>{extracted_key_info}</input>. Identify the main ideas, entities, dates, numbers, and relationships that are most important.\n4. Synthesize the information: Combine the key information with the context from the original text, ensuring the summary aligns with the user's goal. Prioritize information relevant to the goal.\n5. Draft the summary: Write a concise, fluent paragraph or bullet points (as appropriate) that captures the essence of the original text. Ensure it is coherent, avoids redundancy, and maintains a natural flow.\n6. Refine the summary: Check for clarity, accuracy, and conciseness. Ensure it fully addresses the user's goal and is easy to read.\n7. Produce the final summary as the output.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for generating the summary, including how the goal, original text, and key information were synthesized.\n\n## generated_summary\nThe final, concise summary generated from the input text, tailored to the user's goal."
+    },
+    "date": "2025-12-16T18:33:45.636790"
+  }
+]

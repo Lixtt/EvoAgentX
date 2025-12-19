@@ -1,0 +1,25 @@
+{
+  "execution_id": "exec_20251216_133934",
+  "workflow_id": "exec_20251216_133934",
+  "goal": "分析用户输入的一段文本，提取关键信息并生成摘要",
+  "total_messages": 10,
+  "completed_tasks": [
+    "text_input_parsing",
+    "key_information_extraction",
+    "summary_generation"
+  ],
+  "execution_data_keys": [
+    "goal",
+    "input_text",
+    "decision",
+    "task_name",
+    "reason",
+    "agent",
+    "action",
+    "parsed_text",
+    "extracted_key_info",
+    "generated_summary"
+  ],
+  "is_complete": true,
+  "timestamp": "2025-12-16T17:56:53.657571"
+}

@@ -1,0 +1,11 @@
+{
+  "class_name": "IndexMetadata",
+  "corpus_id": "55498c21-1af7-4f61-91c4-e969632cd167",
+  "index_type": "vector",
+  "collection_name": "default_collection",
+  "dimension": 1536,
+  "vector_db_type": "faiss",
+  "graph_db_type": null,
+  "embedding_model_name": "text-embedding-3-small",
+  "date": "2025-12-17 17:48:27.085845"
+}

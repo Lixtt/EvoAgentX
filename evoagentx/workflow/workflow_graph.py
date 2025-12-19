@@ -1203,7 +1203,7 @@ class SequentialWorkFlowGraph(WorkFlowGraph):
             config.pop(ignore_key, None)
         make_parent_folder(path)
         with open(path, "w", encoding="utf-8") as f:
-            json.dump(config, f, indent=4)
+            json.dump(config, f, indent=4, ensure_ascii=False)
         return path
     
     def get_config(self) -> Dict:

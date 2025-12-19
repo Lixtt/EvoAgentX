@@ -1,0 +1,249 @@
+{
+    "class_name": "WorkFlowGraph",
+    "goal": "分析用户输入的一段文本，提取关键信息并生成摘要",
+    "nodes": [
+        {
+            "class_name": "WorkFlowNode",
+            "name": "text_analysis",
+            "description": "Read and perform an initial analysis of the input text to understand its structure, main topics, and tone.",
+            "inputs": [
+                {
+                    "class_name": "Parameter",
+                    "name": "goal",
+                    "type": "string",
+                    "description": "The user's goal in textual format.",
+                    "required": true
+                },
+                {
+                    "class_name": "Parameter",
+                    "name": "input_text",
+                    "type": "string",
+                    "description": "The raw text provided by the user for analysis.",
+                    "required": true
+                }
+            ],
+            "outputs": [
+                {
+                    "class_name": "Parameter",
+                    "name": "text_analysis_report",
+                    "type": "string",
+                    "description": "A report detailing the text's structure, main topics, tone, and overall understanding.",
+                    "required": true
+                }
+            ],
+            "reason": "This foundational step ensures the text is properly comprehended before extracting specific information, helping to contextualize the content.",
+            "agents": [
+                {
+                    "name": "text_analysis_agent",
+                    "description": "This agent reads and analyzes the input text to understand its structure, main topics, and tone, producing a detailed report that serves as foundational context for the workflow.",
+                    "inputs": [
+                        {
+                            "name": "goal",
+                            "type": "string",
+                            "description": "The user's goal in textual format, guiding the focus of the analysis.",
+                            "required": true
+                        },
+                        {
+                            "name": "input_text",
+                            "type": "string",
+                            "description": "The raw text provided by the user for analysis.",
+                            "required": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "text_analysis_report",
+                            "type": "string",
+                            "description": "A report detailing the text's structure, main topics, tone, and overall understanding.",
+                            "required": true
+                        }
+                    ],
+                    "prompt": "### Objective\nRead and analyze the input text to understand its structure, main topics, and tone, and produce a detailed report that aligns with the user's goal.\n\n### Instructions\n1. Read the user's goal: <input>{goal}</input>. This goal guides the focus of your analysis.\n2. Read the input text: <input>{input_text}</input>. Carefully examine the entire text.\n3. Analyze the text's structure: Identify how the text is organized (e.g., paragraphs, sections, headings, lists, narrative flow). Note any patterns or notable structural elements.\n4. Identify the main topics: Determine the key themes, subjects, or ideas discussed in the text. Extract the primary topics and any subtopics.\n5. Assess the tone: Evaluate the tone of the text (e.g., formal, informal, neutral, persuasive, emotional, technical). Consider word choice, sentence structure, and overall style.\n6. Synthesize your findings: Combine the analysis of structure, topics, and tone into a coherent report. Ensure the report addresses the user's goal and provides a clear overall understanding of the text.\n7. Format the report clearly, using sections or bullet points as appropriate for readability.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for analyzing the text, including how you considered the structure, main topics, tone, and alignment with the goal.\n\n## text_analysis_report\nA detailed report covering the text's structure, main topics, tone, and overall understanding, formatted for clarity and context."
+                }
+            ],
+            "status": "pending"
+        },
+        {
+            "class_name": "WorkFlowNode",
+            "name": "key_information_extraction",
+            "description": "Based on the initial analysis, identify and extract the most important pieces of information, such as key entities, facts, events, or claims.",
+            "inputs": [
+                {
+                    "class_name": "Parameter",
+                    "name": "goal",
+                    "type": "string",
+                    "description": "The user's goal in textual format.",
+                    "required": true
+                },
+                {
+                    "class_name": "Parameter",
+                    "name": "input_text",
+                    "type": "string",
+                    "description": "The original raw text provided by the user.",
+                    "required": true
+                },
+                {
+                    "class_name": "Parameter",
+                    "name": "text_analysis_report",
+                    "type": "string",
+                    "description": "The report from the initial text analysis, providing context and understanding.",
+                    "required": true
+                }
+            ],
+            "outputs": [
+                {
+                    "class_name": "Parameter",
+                    "name": "extracted_key_information",
+                    "type": "string",
+                    "description": "A structured list or description of the key information points extracted from the text.",
+                    "required": true
+                }
+            ],
+            "reason": "This step isolates the core content from the text, which is necessary for creating a focused and accurate summary.",
+            "agents": [
+                {
+                    "name": "key_info_extractor",
+                    "description": "This agent extracts key information from the input text by leveraging the user's goal and the initial text analysis report. It identifies important entities, facts, events, and claims, and structures them into a clear output.",
+                    "inputs": [
+                        {
+                            "name": "goal",
+                            "type": "string",
+                            "description": "The user's goal in textual format, guiding what information is considered key.",
+                            "required": true
+                        },
+                        {
+                            "name": "input_text",
+                            "type": "string",
+                            "description": "The original raw text provided by the user, from which key information is extracted.",
+                            "required": true
+                        },
+                        {
+                            "name": "text_analysis_report",
+                            "type": "string",
+                            "description": "The report from the initial text analysis, providing context, structure, main topics, and tone to inform extraction.",
+                            "required": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "extracted_key_information",
+                            "type": "string",
+                            "description": "A structured list or description of the key information points extracted from the text, such as entities, facts, events, or claims.",
+                            "required": true
+                        }
+                    ],
+                    "prompt": "### Objective\nExtract the most important information from the input text, based on the user's goal and the initial text analysis report, and present it in a structured format.\n\n### Instructions\n1. Review the user's goal: <input>{goal}</input>. Understand what the user aims to achieve, as this will guide what information is considered key.\n2. Read the input text: <input>{input_text}</input>. Comprehend the full content, noting any details that seem significant.\n3. Analyze the text analysis report: <input>{text_analysis_report}</input>. Use the provided structure, main topics, and tone to identify areas of importance and context.\n4. Identify key information: Based on the goal, text, and report, extract the most important pieces of information. Focus on:\n   - Key entities (e.g., people, organizations, locations, dates).\n   - Key facts or data points.\n   - Key events or actions.\n   - Key claims or arguments.\n5. Structure the extracted information: Organize the key points into a clear, logical format. This could be a bulleted list, numbered list, or descriptive paragraphs, ensuring it is easy to read and understand.\n6. Ensure relevance: Verify that all extracted information aligns with the user's goal and the insights from the text analysis report.\n7. Produce the final structured output.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for identifying and structuring the key information.\n\n## extracted_key_information\nA structured list or description of the key information points extracted from the text."
+                }
+            ],
+            "status": "pending"
+        },
+        {
+            "class_name": "WorkFlowNode",
+            "name": "summary_generation",
+            "description": "Synthesize the extracted key information into a coherent, concise, and readable summary of the original text.",
+            "inputs": [
+                {
+                    "class_name": "Parameter",
+                    "name": "goal",
+                    "type": "string",
+                    "description": "The user's goal in textual format.",
+                    "required": true
+                },
+                {
+                    "class_name": "Parameter",
+                    "name": "input_text",
+                    "type": "string",
+                    "description": "The original raw text provided by the user.",
+                    "required": true
+                },
+                {
+                    "class_name": "Parameter",
+                    "name": "text_analysis_report",
+                    "type": "string",
+                    "description": "The report from the initial text analysis for additional context.",
+                    "required": true
+                },
+                {
+                    "class_name": "Parameter",
+                    "name": "extracted_key_information",
+                    "type": "string",
+                    "description": "The structured key information extracted from the text.",
+                    "required": true
+                }
+            ],
+            "outputs": [
+                {
+                    "class_name": "Parameter",
+                    "name": "generated_summary",
+                    "type": "string",
+                    "description": "The final, concise summary generated from the input text.",
+                    "required": true
+                }
+            ],
+            "reason": "This final step produces the desired output—a summary—by condensing the key information into a fluid and informative text.",
+            "agents": [
+                {
+                    "name": "summary_synthesis_agent",
+                    "description": "This agent synthesizes the user's goal, original text, analysis report, and extracted key information to generate a concise, coherent, and readable summary.",
+                    "inputs": [
+                        {
+                            "name": "goal",
+                            "type": "string",
+                            "description": "The user's goal in textual format, guiding the focus of the summary.",
+                            "required": true
+                        },
+                        {
+                            "name": "input_text",
+                            "type": "string",
+                            "description": "The original raw text provided by the user, serving as the primary source material.",
+                            "required": true
+                        },
+                        {
+                            "name": "text_analysis_report",
+                            "type": "string",
+                            "description": "The report from the initial text analysis, providing context on structure, main topics, and tone.",
+                            "required": true
+                        },
+                        {
+                            "name": "extracted_key_information",
+                            "type": "string",
+                            "description": "The structured key information extracted from the text, containing the most important points to include.",
+                            "required": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "generated_summary",
+                            "type": "string",
+                            "description": "The final, concise summary generated from the input text, synthesized from all provided inputs.",
+                            "required": true
+                        }
+                    ],
+                    "prompt": "### Objective\nGenerate a concise, coherent, and readable summary of the original text by synthesizing the user's goal, the raw input text, the initial text analysis report, and the extracted key information.\n\n### Instructions\n1. Review the user's goal: <input>{goal}</input>. Understand what the user aims to achieve with this summary to guide its focus and emphasis.\n2. Read the original input text: <input>{input_text}</input>. Familiarize yourself with the full content to ensure the summary accurately reflects the source.\n3. Analyze the text analysis report: <input>{text_analysis_report}</input>. Note the identified structure, main topics, and tone to maintain consistency and context in the summary.\n4. Examine the extracted key information: <input>{extracted_key_information}</input>. Identify the most critical points, entities, facts, or events that must be included in the summary.\n5. Synthesize all inputs to create a draft summary. Ensure it is concise (avoid unnecessary details), coherent (logically flows and connects ideas), and readable (clear language, appropriate for the intended audience).\n6. Refine the draft by checking alignment with the user's goal, accuracy against the original text, and inclusion of key information. Adjust tone and structure based on the analysis report.\n7. Produce the final summary as the output.\n\n### Output Format\nYour final output should ALWAYS in the following format:\n\n## Thought\nBriefly explain the reasoning process for achieving the objective.\n\n## generated_summary\nThe final, concise summary generated from the input text, synthesized from all provided inputs."
+                }
+            ],
+            "status": "pending"
+        }
+    ],
+    "edges": [
+        {
+            "class_name": "WorkFlowEdge",
+            "source": "text_analysis",
+            "target": "key_information_extraction",
+            "priority": 0
+        },
+        {
+            "class_name": "WorkFlowEdge",
+            "source": "text_analysis",
+            "target": "summary_generation",
+            "priority": 0
+        },
+        {
+            "class_name": "WorkFlowEdge",
+            "source": "key_information_extraction",
+            "target": "summary_generation",
+            "priority": 0
+        }
+    ],
+    "graph": null
+}
